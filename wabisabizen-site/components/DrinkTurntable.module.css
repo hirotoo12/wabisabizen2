@@ -18,7 +18,7 @@
 .placed .copy { position: absolute; left: 7vw; top: 50%; width: min(40vw, 31rem); transform: translateY(-50%); }
 
 @media (max-aspect-ratio: 1/1) {
-  .placed .copy { top: auto; bottom: calc(9svh + 1.4rem); width: 86vw; transform: none; }
+  .placed .copy { top: auto; bottom: calc(100lvh - 91svh + 1.4rem); width: 86vw; transform: none; }
   .copy h2 { font-size: clamp(1.75rem, 7.6vw, 3rem); }
   .note { margin-top: .9rem; min-height: 3.9em; }
 }

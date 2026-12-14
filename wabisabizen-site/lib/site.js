@@ -210,8 +210,8 @@ export const site = {
     {
       q: "夜、シーシャを吸わなくても入れますか？",
       qEn: "Can I enter the night bar without shisha?",
-      a: "1ドリンク制＋チャージ550円でご利用いただけます。",
-      aEn: "Yes, with a one-drink minimum and a ¥550 cover charge.",
+      a: "はい。1ドリンク制で、別途チャージをいただきます。",
+      aEn: "Yes, with a one-drink minimum and a cover charge.",
     },
     {
       q: "夜は年齢制限がありますか？",

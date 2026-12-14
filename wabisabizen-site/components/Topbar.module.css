@@ -1,0 +1,10 @@
+.bar { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: max(.8rem, env(safe-area-inset-top)) clamp(.9rem, 2.4vw, 2rem) 0; pointer-events: none; }
+.bar a { pointer-events: auto; }
+.logo { display: grid; place-items: center; width: 44px; height: 44px; }
+.logo img { border-radius: 50%; }
+.links { display: flex; align-items: center; gap: .5rem; }
+.info, .ig { display: grid; place-items: center; height: 44px; border-radius: 22px; color: #f1ece1; background: rgba(23, 20, 15, .72); border: 1px solid rgba(227, 196, 143, .42); transition: background .2s, color .2s; }
+.info { padding: 0 1.05rem; font-family: var(--font-mincho); font-size: .875rem; letter-spacing: .08em; }
+.ig { width: 44px; }
+@media (hover: hover) { .info:hover, .ig:hover { background: #e3c48f; color: #17140f; } }
+.info:focus-visible, .ig:focus-visible, .logo:focus-visible { outline: 2px solid #e3c48f; outline-offset: 3px; }

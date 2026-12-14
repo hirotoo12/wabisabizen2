@@ -1,5 +1,13 @@
-.stage { position: fixed; inset: 0; background: #17140f; }
-.overlay { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.track { position: relative; background: #17140f; }
+/* スマホでアドレスバーが隠れても下に隙間が出ないよう、いちばん高いときの高さで貼る */
+.stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; background: #17140f; }
+.canvas { touch-action: pan-y; }
+.canvas, .overlay { position: absolute !important; inset: 0; }
+.canvas canvas { touch-action: pan-y !important; }
+.overlay { z-index: 2; pointer-events: none; overflow: hidden; }
+.story { position: absolute; inset: 0 0 auto; height: 100svh; z-index: 1; pointer-events: none; will-change: transform; }
+.still { min-height: 100svh; display: grid; place-content: end start; gap: .6rem; padding: 12svh 7vw; color: #f1ece1; background: linear-gradient(0deg, rgba(12, 9, 6, .82), rgba(12, 9, 6, .2) 60%), url("/exterior.jpg") center/cover; }
+.still h1 { font-weight: 500; font-size: clamp(2.6rem, 9vw, 5rem); }
 .serif { font-family: var(--font-mincho, "Shippori Mincho", serif); }
 .panel { position: absolute; left: 0; width: 100%; height: 100svh; display: grid; padding: 0 7vw; color: #f1ece1; text-shadow: 0 0 1.2em rgba(12, 9, 6, .9), 0 0 .3em rgba(12, 9, 6, .7); }
 .panel h1, .panel h2, .panel p { margin: 0; }
@@ -17,17 +25,26 @@
 .hour { font-family: var(--font-mincho, "Shippori Mincho", serif); font-size: clamp(4rem, 14vw, 10rem); line-height: 1; color: #e3c48f; }
 .gold { color: #e3c48f; }
 
+/* 読み込み中の1枚。動きはtransformだけなので、3Dの準備で処理が詰まっても止まらない */
+.loading { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: #8d7f6c; transition: opacity .7s ease, visibility 0s .7s; }
+.loading[data-done="true"] { opacity: 0; visibility: hidden; }
+.loading img { position: absolute; top: 0; left: 50%; width: auto; max-width: none; height: 100%; transform: translateX(-50%); }
+.loading p { position: absolute; left: 50%; top: calc(100svh - 5.5rem); transform: translateX(-50%); margin: 0; padding: .55rem 1.3rem .75rem; border-radius: 1.6rem; white-space: nowrap; background: rgba(23, 20, 15, .78); color: #f1ece1; font-family: var(--font-mincho, "Shippori Mincho", serif); font-size: .95rem; letter-spacing: .1em; }
+.loading i { position: absolute; left: 1.4rem; right: 1.4rem; bottom: .5rem; height: 1px; background: rgba(227, 196, 143, .25); overflow: hidden; }
+.loading i::after { content: ""; position: absolute; inset: 0; background: #e3c48f; animation: wait 1.8s ease-in-out infinite; }
+@keyframes wait { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
 /* 卓上の場面: 奥をぼかして品に視線を寄せ、文字の側を落とす */
 .depth, .shade { position: absolute; inset: 0; opacity: var(--show, 0); }
 .depth { backdrop-filter: blur(5px); mask-image: linear-gradient(#000 38%, transparent 45%); }
 .shade { background: linear-gradient(90deg, rgba(14, 10, 7, .84), rgba(14, 10, 7, .62) 24%, rgba(14, 10, 7, .34) 40%, rgba(14, 10, 7, .1) 54%, transparent 68%); }
-.marks { opacity: var(--show, 0); position: absolute; left: 7vw; bottom: 8svh; display: flex; gap: .5rem; }
+.marks { opacity: var(--show, 0); position: absolute; left: 7vw; bottom: calc(100lvh - 92svh); display: flex; gap: .5rem; }
 .marks i { width: 1.4rem; height: 2px; background: rgba(246, 241, 230, .32); transition: background .3s; }
 .marks i[data-food="true"] { margin-left: 1rem; }
 .marks i[data-on="true"] { background: #e3c48f; }
 
 /* 9品のあとの締め。卓を残したまま全体を落とし、中央に一文だけ置く */
-.more { position: absolute; inset: 0; visibility: hidden; opacity: 0; display: grid; place-content: center; justify-items: center; padding: 0 7vw; text-align: center; color: #f6f1e6; background: radial-gradient(ellipse at center, rgba(14, 10, 7, .8), rgba(14, 10, 7, .66) 60%, rgba(14, 10, 7, .5)); }
+.more { position: absolute; inset: 0; padding-bottom: calc(100lvh - 100svh) !important; visibility: hidden; opacity: 0; display: grid; place-content: center; justify-items: center; padding: 0 7vw; text-align: center; color: #f6f1e6; background: radial-gradient(ellipse at center, rgba(14, 10, 7, .8), rgba(14, 10, 7, .66) 60%, rgba(14, 10, 7, .5)); }
 .more h2 { margin: 0; font-family: var(--font-mincho, "Shippori Mincho", serif); font-weight: 500; font-size: clamp(1.45rem, 3.2vw, 2.9rem); line-height: 1.7; }
 .more h2 span { display: inline-block; }
 .more h2 span:first-child { display: block; }
@@ -36,6 +53,7 @@
 @media (max-aspect-ratio: 1/1) {
   .depth { mask-image: linear-gradient(#000 25%, transparent 31%); }
   .shade { background: linear-gradient(0deg, rgba(14, 10, 7, .92), rgba(14, 10, 7, .66) 26%, transparent 44%); }
-  .marks { bottom: 6svh; }
+  .marks { bottom: calc(100lvh - 94svh); }
   .title { place-items: start start; padding-top: 11svh; background: linear-gradient(90deg, rgba(12, 9, 6, .55), transparent 62%); }
 }
+@media (prefers-reduced-motion: reduce) { .loading { transition: none; } .loading i::after { animation-duration: 6s; } }

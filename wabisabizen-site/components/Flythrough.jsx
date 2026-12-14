@@ -4,7 +4,7 @@
 // 外部CDNは使わない(Dracoデコーダ=/public/draco、環境反射=/public/3d/env.hdr)。
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useGLTF, useTexture, ScrollControls, useScroll, Scroll } from "@react-three/drei";
+import { useGLTF, useTexture } from "@react-three/drei";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import * as THREE from "three";
 import DrinkTurntable from "./DrinkTurntable";
@@ -47,8 +47,12 @@ const ITEMS = [
 const SLOTS = ITEMS.length + 1; // 9品 + 締めの一文
 // 3D側の進行を、ReactのstateをとおさずDOM側へ配る(再描画するとスクロールが巻き戻るため)
 const drive = { subs: new Set(), on(f) { this.subs.add(f); return () => this.subs.delete(f); }, emit(t) { this.subs.forEach((f) => f(t)); } };
+const SPAN = ((SHOW[1] - SHOW[0]) / SLOTS) * (PAGES - 1); // 1品ぶんのスクロールが何画面か
+// 店内が最初に映ったことを、読み込み表示へ伝える(これもCanvasを再描画させない)
+const boot = { done: false, subs: new Set(), finish() { this.done = true; this.subs.forEach((f) => f()); } };
 const ATLAS = ["room", "furn", "ext"];
-const LIGHT_URLS = ATLAS.flatMap((a) => [`/3d/light-${a}-day.webp`, `/3d/light-${a}-night.webp`]);
+const DAY_URLS = ATLAS.map((a) => `/3d/light-${a}-day.webp`);
+const NIGHT_URLS = ATLAS.map((a) => `/3d/light-${a}-night.webp`); // 夜まで使わないので、店内が映ってから読む
 const DAY_SCALE = 4; // 焼き込み時の符号化倍率(3d/bake_light.py と揃える)
 const NIGHT_SCALE = 1.5;
 const SKY_DAY = new THREE.Color("#d9cfbd");
@@ -82,19 +86,20 @@ function glowPaper(m) {
   m.customProgramCacheKey = () => "zen-paper";
 }
 
-function bakeInto(scene, maps) {
+const lightMap = (t) => { t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
 
+function bakeInto(scene, maps, nightMaps) {
   const done = new Set();
   scene.traverse((o) => {
     if (!o.isMesh) return;
     const i = ATLAS.findIndex((a) => o.name.startsWith(a + "_"));
     if (i >= 0 && o.geometry.attributes.uv1) {
       const m = (o.material = o.material.clone());
-      m.lightMap = maps[i * 2];
+      m.lightMap = maps[i];
       m.lightMapIntensity = DAY_SCALE * Math.PI;
       m.onBeforeCompile = (s) => {
         s.uniforms.uNight = night;
-        s.uniforms.uNightMap = { value: maps[i * 2 + 1] };
+        s.uniforms.uNightMap = nightMaps[i];
         s.fragmentShader = "uniform float uNight;\nuniform sampler2D uNightMap;\n" + s.fragmentShader.replace("#include <lights_fragment_maps>", MAPS);
       };
       m.customProgramCacheKey = () => "zen-bake";
@@ -116,15 +121,29 @@ function bakeInto(scene, maps) {
 
 function Model() {
   const { scene } = useGLTF("/scene.glb", "/draco/");
-  const maps = useTexture(LIGHT_URLS);
+  const maps = useTexture(DAY_URLS);
   const env = useLoader(HDRLoader, "/3d/env.hdr");
   const gl = useThree((s) => s.gl);
   const root = useThree((s) => s.scene);
   const model = useMemo(() => scene.clone(), [scene]);
+  // 夜の光が届くまでは昼の光で代用する
+  const nightMaps = useMemo(() => maps.map((t) => ({ value: t })), [maps]);
   useMemo(() => {
-    maps.forEach((t) => { t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; });
-    bakeInto(model, maps);
-  }, [model, maps]);
+    maps.forEach(lightMap);
+    bakeInto(model, maps, nightMaps);
+  }, [model, maps, nightMaps]);
+  const shown = useRef(0);
+  useFrame(() => {
+    if (++shown.current !== 3) return; // 数コマ描き終えてから幕を上げる
+    boot.finish();
+    NIGHT_URLS.forEach(async (url, i) => {
+      const t = await new THREE.TextureLoader().loadAsync(url).catch(() => null);
+      if (!t) return;
+      await t.image.decode().catch(() => {});
+      gl.initTexture(lightMap(t));
+      nightMaps[i].value = t;
+    });
+  });
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
     env.mapping = THREE.EquirectangularReflectionMapping;
@@ -142,16 +161,28 @@ function Model() {
   return <primitive object={model} />;
 }
 
-function Rig({ overlay }) {
-  const scroll = useScroll();
-  const { camera, gl, scene, size } = useThree();
+// ページのスクロールをカメラに変える。stageは画面に貼り付く枠、trackはその親の長い区間
+function Rig({ stage, overlay, story, calm }) {
+  const { camera, gl, scene, size, setFrameloop, invalidate } = useThree();
+  const eased = useRef(null);
+  // 下の案内を読んでいる間は描画を止める
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { setFrameloop(e.isIntersecting ? "always" : "never"); if (e.isIntersecting) invalidate(); });
+    io.observe(stage.current);
+    return () => io.disconnect();
+  }, [stage, setFrameloop, invalidate]);
   const path = useMemo(() => {
     const c = (k) => new THREE.CatmullRomCurve3(CUTS.map((x) => new THREE.Vector3(...x[k])), false, "centripetal");
     return { pos: c("pos"), look: c("look") };
   }, []);
   const v = useMemo(() => ({ p: new THREE.Vector3(), l: new THREE.Vector3(), bg: new THREE.Color() }), []);
-  useFrame(() => {
-    const off = Math.min(1, Math.max(0, scroll.offset));
+  useFrame((_, dt) => {
+    const track = stage.current.parentElement;
+    const to = Math.min(1, Math.max(0, -track.getBoundingClientRect().top / Math.max(1, track.offsetHeight - stage.current.offsetHeight)));
+    const jump = eased.current === null || Math.abs(to - eased.current) > 0.25; // ページ内リンクで飛んだとき
+    const off = (eased.current = calm || jump ? to : THREE.MathUtils.damp(eased.current, to, 9, Math.min(dt, 0.1)));
+    const svh = story.current.offsetHeight; // アドレスバーが出ているときに見えている高さ
+    story.current.style.transform = `translate3d(0, ${(-off * (PAGES - 1) * svh).toFixed(1)}px, 0)`;
     let i = 0;
     while (i < CUTS.length - 2 && off > CUTS[i + 1].o) i++;
     const u = (i + (off - CUTS[i].o) / (CUTS[i + 1].o - CUTS[i].o)) / (CUTS.length - 1);
@@ -166,7 +197,7 @@ function Rig({ overlay }) {
     const h = Math.tan(THREE.MathUtils.degToRad(25 + 4 * smooth(0.136, 0.221, off)));
     const wide = Math.max(h, Math.min(h * 1.4, (h * 0.82) / aspect));
     // 縦画面では品名と説明のぶん(約262px)を下に残す
-    const room = size.height / Math.max(240, size.height - 262);
+    const room = size.height / Math.max(240, svh - 262);
     const table = THREE.MathUtils.lerp(SHOT_TAN * 1.02, SHOT_TAN * Math.max(1.36, 0.8 / aspect, room), tall);
     const k = THREE.MathUtils.lerp(wide, table, show);
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(k));
@@ -212,7 +243,7 @@ function Showcase() {
       <div className={css.shade} />
       {ITEMS.map((d, i) => (
         <DrinkTurntable key={d.slug} name={d.name} lines={d.lines} en={d.en} note={d.note}
-          base={`/drinks/${d.slug}`} count={36} drive={drive} index={i} />
+          base={`/drinks/${d.slug}`} count={36} drive={drive} index={i} span={SPAN} small />
       ))}
       <div className={css.marks} ref={marks} aria-hidden="true">{ITEMS.map((d, i) => <i key={d.slug} data-food={i === 5} />)}</div>
       <section className={css.more} ref={more}>
@@ -245,10 +276,23 @@ function Story() {
   );
 }
 
-function Fallback() {
+// 3Dが映るまでの1枚。3Dの最初のカットと同じ構図なので、そのまま溶けて入れ替わる。
+// サーバー側のHTMLに入るので、JSの読み込み前から見える。入口の構図を変えたら public/3d/first-*.webp も撮り直す
+function Loading() {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const f = () => setDone(true);
+    if (boot.done) f();
+    boot.subs.add(f);
+    return () => { boot.subs.delete(f); boot.done = false; };
+  }, []);
   return (
-    <div style={{ position: "fixed", inset: 0, display: "grid", placeItems: "center", background: "#17140f", color: "#ece5d6", fontFamily: "var(--font-mincho, serif)", textAlign: "center", padding: "2rem" }}>
-      <div><h1 style={{ letterSpacing: ".2em" }}>侘び寂び禅</h1><p style={{ opacity: 0.8, marginTop: "1rem" }}>3D表示に対応していない環境です。</p></div>
+    <div className={css.loading} data-done={done} role="status" aria-hidden={done}>
+      <picture>
+        <source media="(min-aspect-ratio: 82/100)" srcSet="/3d/first-wide.webp" />
+        <img src="/3d/first-tall.webp" alt="" fetchPriority="high" />
+      </picture>
+      <p>灯りをともしています<i /></p>
     </div>
   );
 }
@@ -256,28 +300,32 @@ function Fallback() {
 export default function Flythrough() {
   const [ok, setOk] = useState(true);
   const [calm, setCalm] = useState(false);
+  const stage = useRef(null);
   const overlay = useRef(null);
+  const story = useRef(null);
   useEffect(() => {
     try { const c = document.createElement("canvas"); setOk(!!c.getContext("webgl2")); } catch { setOk(false); }
     setCalm(matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
-  if (!ok) return <Fallback />;
+  // 3Dを表示できない環境では、写真1枚にして下の案内へつなぐ
+  if (!ok) return <section className={css.still}><h1>侘び寂び禅</h1><p>夕暮れの金沢。引き戸の向こうに、灯りがともる。</p></section>;
   return (
-    <>
-    <Canvas flat={false} dpr={[1, 1.75]} gl={{ antialias: true, powerPreference: "high-performance" }}
-      camera={{ fov: 50, position: CUTS[0].pos, near: 0.05, far: 60 }}
-      onCreated={({ gl }) => { gl.toneMapping = THREE.AgXToneMapping; }}
-      className={css.stage} style={{ position: "fixed" }}>
-      <Suspense fallback={null}>
-        <ScrollControls pages={PAGES} damping={calm ? 0 : 0.25}>
-          <Model />
-          <Rig overlay={overlay} />
-          <Scroll html style={{ width: "100%" }}><Story /></Scroll>
-        </ScrollControls>
-      </Suspense>
-    </Canvas>
-    <div ref={overlay} className={css.overlay}><Showcase /></div>
-    </>
+    <div className={css.track} style={{ height: `calc(${(PAGES - 1) * 100}svh + 100lvh)` }}>
+      <div className={css.stage} ref={stage}>
+        <Canvas flat={false} dpr={[1, 1.75]} gl={{ antialias: true, powerPreference: "high-performance" }}
+          camera={{ fov: 50, position: CUTS[0].pos, near: 0.05, far: 60 }}
+          onCreated={({ gl }) => { gl.toneMapping = THREE.AgXToneMapping; }}
+          className={css.canvas}>
+          <Suspense fallback={null}>
+            <Model />
+            <Rig stage={stage} overlay={overlay} story={story} calm={calm} />
+          </Suspense>
+        </Canvas>
+        <Loading />
+        <div ref={story} className={css.story}><Story /></div>
+        <div ref={overlay} className={css.overlay}><Showcase /></div>
+      </div>
+    </div>
   );
 }
 

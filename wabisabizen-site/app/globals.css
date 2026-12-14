@@ -34,7 +34,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -816,6 +815,7 @@ img, svg, iframe { display: block; max-width: 100%; }
   letter-spacing: 0.5em;
   margin-top: 0.6rem;
 }
+.site-footer__contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.8rem; margin-top: 1.4rem; }
 .site-footer__sns {
   margin: 2rem 0;
   display: flex;
