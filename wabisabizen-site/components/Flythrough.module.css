@@ -26,6 +26,13 @@
 .marks i[data-food="true"] { margin-left: 1rem; }
 .marks i[data-on="true"] { background: #e3c48f; }
 
+/* 9品のあとの締め。卓を残したまま全体を落とし、中央に一文だけ置く */
+.more { position: absolute; inset: 0; visibility: hidden; opacity: 0; display: grid; place-content: center; justify-items: center; padding: 0 7vw; text-align: center; color: #f6f1e6; background: radial-gradient(ellipse at center, rgba(14, 10, 7, .8), rgba(14, 10, 7, .66) 60%, rgba(14, 10, 7, .5)); }
+.more h2 { margin: 0; font-family: var(--font-mincho, "Shippori Mincho", serif); font-weight: 500; font-size: clamp(1.45rem, 3.2vw, 2.9rem); line-height: 1.7; }
+.more h2 span { display: inline-block; }
+.more h2 span:first-child { display: block; }
+.more p { margin: 1.5rem 0 0; padding-left: .22em; font-family: var(--font-mincho, "Shippori Mincho", serif); font-size: clamp(.85rem, 1.1vw, 1rem); letter-spacing: .22em; color: #e3c48f; }
+
 @media (max-aspect-ratio: 1/1) {
   .depth { mask-image: linear-gradient(#000 25%, transparent 31%); }
   .shade { background: linear-gradient(0deg, rgba(14, 10, 7, .92), rgba(14, 10, 7, .66) 26%, transparent 44%); }

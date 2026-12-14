@@ -27,13 +27,12 @@ const CUTS = [
   { o: 1.0, pos: [0.35, 1.62, -5.0], look: [2.1, 1.22, -1.4] },
 ];
 const PAGES = 16;
-const SHOW = [0.34, 0.7]; // 卓上で10品を見せる区間
+const SHOW = [0.34, 0.7]; // 卓上で9品と締めの一文を見せる区間
 // 連番を撮ったカメラ(3d/items の cam)と同じ位置・向き・画角。ここを変えたら連番も撮り直す
 const SHOT = { pos: new THREE.Vector3(2.0, 1.041, -0.68), aim: new THREE.Vector3(1.46, 0.824, -0.52), size: 0.325 };
 const SHOT_TAN = SHOT.size / 2 / SHOT.pos.distanceTo(SHOT.aim);
 const ITEMS = [
   // --- ドリンク ---
-  { name: "抹茶ソーダ", en: "Matcha Soda", note: "宇治抹茶の旨みと清涼感。", slug: "matcha-soda" },
   { name: "メロンソーダ", en: "Melon Soda", note: "アイスとチェリー、純喫茶の記憶。", slug: "melon-soda" },
   { name: "コーラフロート", en: "Cola Float", note: "コーラにアイスと金箔、贅沢フロート。", slug: "cola-float" },
   { name: "日本海喫茶ゼリー", en: "Nihonkai Kissa Jelly", note: "透きとおる青に、ナタデココが浮かぶ。", slug: "nihonkai-jelly" },
@@ -45,6 +44,7 @@ const ITEMS = [
   { name: "わらび餅ラテ", en: "Warabimochi Latte", note: "もちっと、きなこと黒蜜で和に。", slug: "warabimochi-latte" },
   { name: "団子セット", en: "Dango Set", note: "香ばしい二本、ほっとする甘さ。", slug: "dango" },
 ];
+const SLOTS = ITEMS.length + 1; // 9品 + 締めの一文
 // 3D側の進行を、ReactのstateをとおさずDOM側へ配る(再描画するとスクロールが巻き戻るため)
 const drive = { subs: new Set(), on(f) { this.subs.add(f); return () => this.subs.delete(f); }, emit(t) { this.subs.forEach((f) => f(t)); } };
 const ATLAS = ["room", "furn", "ext"];
@@ -179,7 +179,7 @@ function Rig({ overlay }) {
 
     const el = overlay.current;
     if (el) {
-      const t = ((off - SHOW[0]) / (SHOW[1] - SHOW[0])) * ITEMS.length;
+      const t = ((off - SHOW[0]) / (SHOW[1] - SHOW[0])) * SLOTS;
       el.style.setProperty("--show", show.toFixed(3));
       el.style.setProperty("--ih", `${((SHOT_TAN / k) * size.height).toFixed(1)}px`);
       el.style.setProperty("--ix", `${((0.5 + sx) * size.width).toFixed(1)}px`);
@@ -195,10 +195,15 @@ function Rig({ overlay }) {
   return null;
 }
 
-// 卓上の10品(料金は載せない)。Canvasの外に描くので、読み上げや選択も通常の文字と同じ
+// 卓上の9品と締めの一文(料金は載せない)。Canvasの外に描くので、読み上げや選択も通常の文字と同じ
 function Showcase() {
   const marks = useRef(null);
+  const more = useRef(null);
   useEffect(() => drive.on((t) => {
+    const p = t - ITEMS.length; // 9品のあとの締め
+    const on = smooth(0, 0.2, p) * (1 - smooth(0.86, 1, p));
+    more.current.style.visibility = on > 0 ? "visible" : "hidden";
+    more.current.style.opacity = on.toFixed(3);
     if (marks.current) [...marks.current.children].forEach((m, i) => { m.dataset.on = i === Math.floor(t); });
   }), []);
   return (
@@ -209,7 +214,11 @@ function Showcase() {
         <DrinkTurntable key={d.slug} name={d.name} lines={d.lines} en={d.en} note={d.note}
           base={`/drinks/${d.slug}`} count={36} drive={drive} index={i} />
       ))}
-      <div className={css.marks} ref={marks} aria-hidden="true">{ITEMS.map((d, i) => <i key={d.slug} data-food={i === 6} />)}</div>
+      <div className={css.marks} ref={marks} aria-hidden="true">{ITEMS.map((d, i) => <i key={d.slug} data-food={i === 5} />)}</div>
+      <section className={css.more} ref={more}>
+        <h2><span>この他にも、</span><span>季節のドリンクやフードを</span><span>多数ご用意しています。</span></h2>
+        <p lang="en">AND MANY MORE</p>
+      </section>
     </>
   );
 }
