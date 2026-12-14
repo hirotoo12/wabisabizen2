@@ -13,3 +13,6 @@ __pycache__/
 *.blend[0-9]
 # 参考写真(他の方のSNS投稿とストリートビューを含むため公開しない)
 3d/reference/
+# 店舗の3D元データ(大きく、サイトの表示には使わない。3d/items/ の各品は管理する)
+3d/*.blend
+3d/kominka-cafe/*.blend

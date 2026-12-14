@@ -2,7 +2,7 @@
 # 使い方: blender 3d/kominka-cafe/kominka_cafe.blend --background --python 3d/export_glb.py
 import bpy, os
 base = os.path.dirname(bpy.data.filepath)
-out = os.path.abspath(os.path.join(base, "..", "..", "public", "scene.glb"))
+out = os.path.abspath(os.path.join(base, "..", "..", "wabisabizen-site", "public", "scene.glb"))
 os.makedirs(os.path.dirname(out), exist_ok=True)
 try:
     bpy.ops.export_scene.gltf(

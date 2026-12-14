@@ -1,4 +1,4 @@
-# 昼と夜の光をライトマップに焼いて public/3d/ に書き出す(.blendは保存しない)
+# 昼と夜の光をライトマップに焼いて wabisabizen-site/public/3d/ に書き出す(.blendは保存しない)
 # 使い方: blender 3d/kominka-cafe/kominka_cafe.blend --background --python 3d/bake_light.py          (本番: M1・メモリ16GBで約1時間)
 #         blender 3d/kominka-cafe/kominka_cafe.blend --background --python 3d/bake_light.py -- fast  (確認用)
 #         末尾に room / furn / ext を付けると、その範囲だけ焼き直す(例: -- furn は家具だけ)
@@ -6,7 +6,7 @@
 # 形を変えたときは、対象メッシュの2つ目のUV「Lightmap」も展開し直すこと。
 import bpy,sys,time,math,os,tempfile
 import numpy as np
-WEB=os.path.abspath(os.path.join(os.path.dirname(bpy.data.filepath),'..','..','public','3d'))+os.sep; os.makedirs(WEB,exist_ok=True)
+WEB=os.path.abspath(os.path.join(os.path.dirname(bpy.data.filepath),'..','..','wabisabizen-site','public','3d'))+os.sep; os.makedirs(WEB,exist_ok=True)
 OUT=tempfile.mkdtemp()+os.sep; ARGS=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []; FAST='fast' in ARGS; ONLY=[a for a in ARGS if a in('room','furn','ext')] or ['room','furn','ext']
 def gpu(S):
     p=bpy.context.preferences.addons['cycles'].preferences
