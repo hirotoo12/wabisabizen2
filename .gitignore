@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env*
+!.env.example
+.DS_Store
+*.log
+next-env.d.ts
+.playwright-mcp/
+__pycache__/
+# Blenderの自動バックアップ
+*.blend[0-9]
+# 参考写真(他の方のSNS投稿とストリートビューを含むため公開しない)
+3d/reference/

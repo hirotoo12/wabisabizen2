@@ -1,0 +1,34 @@
+.stage { position: fixed; inset: 0; background: #17140f; }
+.overlay { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.serif { font-family: var(--font-mincho, "Shippori Mincho", serif); }
+.panel { position: absolute; left: 0; width: 100%; height: 100svh; display: grid; padding: 0 7vw; color: #f1ece1; text-shadow: 0 0 1.2em rgba(12, 9, 6, .9), 0 0 .3em rgba(12, 9, 6, .7); }
+.panel h1, .panel h2, .panel p { margin: 0; }
+.panel h2 { font-family: var(--font-mincho, "Shippori Mincho", serif); font-weight: 500; font-size: clamp(1.7rem, 4.4vw, 3.1rem); line-height: 1.45; }
+.panel h2 span { display: inline-block; }
+.panel p { margin-top: 1rem; line-height: 1.9; max-width: 38rem; text-wrap: balance; word-break: auto-phrase; }
+.title { place-items: center start; }
+.title > div { writing-mode: vertical-rl; font-family: var(--font-mincho, "Shippori Mincho", serif); }
+.title h1 { font-weight: 500; font-size: clamp(3rem, min(8vw, 13svh), 6.6rem); letter-spacing: .1em; line-height: 1.1; }
+.title p { margin: 0 1.4rem 0 0; font-size: clamp(.95rem, 1.3vw, 1.15rem); line-height: 2; letter-spacing: .08em; max-width: none; }
+.low { place-items: end start; padding-bottom: 12svh; background: linear-gradient(0deg, transparent, rgba(12, 9, 6, .78) 16%, rgba(12, 9, 6, .5) 38%, transparent 62%); }
+.turn { place-items: center; text-align: center; }
+.turn > div { padding: 12svh 9vw; background: radial-gradient(closest-side, rgba(12, 9, 6, .8), rgba(12, 9, 6, .5) 55%, transparent); }
+.turn h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-top: 1rem; }
+.hour { font-family: var(--font-mincho, "Shippori Mincho", serif); font-size: clamp(4rem, 14vw, 10rem); line-height: 1; color: #e3c48f; }
+.gold { color: #e3c48f; }
+
+/* 卓上の場面: 奥をぼかして品に視線を寄せ、文字の側を落とす */
+.depth, .shade { position: absolute; inset: 0; opacity: var(--show, 0); }
+.depth { backdrop-filter: blur(5px); mask-image: linear-gradient(#000 38%, transparent 45%); }
+.shade { background: linear-gradient(90deg, rgba(14, 10, 7, .84), rgba(14, 10, 7, .62) 24%, rgba(14, 10, 7, .34) 40%, rgba(14, 10, 7, .1) 54%, transparent 68%); }
+.marks { opacity: var(--show, 0); position: absolute; left: 7vw; bottom: 8svh; display: flex; gap: .5rem; }
+.marks i { width: 1.4rem; height: 2px; background: rgba(246, 241, 230, .32); transition: background .3s; }
+.marks i[data-food="true"] { margin-left: 1rem; }
+.marks i[data-on="true"] { background: #e3c48f; }
+
+@media (max-aspect-ratio: 1/1) {
+  .depth { mask-image: linear-gradient(#000 25%, transparent 31%); }
+  .shade { background: linear-gradient(0deg, rgba(14, 10, 7, .92), rgba(14, 10, 7, .66) 26%, transparent 44%); }
+  .marks { bottom: 6svh; }
+  .title { place-items: start start; padding-top: 11svh; background: linear-gradient(90deg, rgba(12, 9, 6, .55), transparent 62%); }
+}

@@ -1,0 +1,25 @@
+.canvas { display: block; opacity: 0; transition: opacity .5s ease; }
+[data-ready="true"] .canvas { opacity: 1; }
+.copy { color: #f6f1e6; }
+.copy h2 { margin: 0; font-family: var(--font-mincho, "Shippori Mincho", serif); font-weight: 500; font-size: clamp(2rem, 4.2vw, 3.7rem); line-height: 1.35; }
+.copy h2 span { display: inline-block; }
+.en { margin: .5rem 0 0; font-family: var(--font-mincho, "Shippori Mincho", serif); font-size: clamp(1rem, 1.4vw, 1.2rem); color: #e3c48f; }
+.note { margin: 1.4rem 0 0; max-width: 26em; font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.95; word-break: auto-phrase; }
+
+/* 単独のセクション */
+.section { position: relative; }
+.sticky { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden; }
+.sticky .canvas { width: min(88vw, 68svh); height: 84svh; }
+.sticky .copy { position: absolute; left: max(6vw, 24px); bottom: 12svh; }
+
+/* 店内の卓上に重ねる。--ih/--ix/--iy はカメラから計算した画像の高さと中心 */
+.placed { position: absolute; inset: 0; visibility: hidden; opacity: var(--on, 0); }
+.placed .canvas { position: absolute; left: var(--ix); top: var(--iy); height: var(--ih); width: calc(var(--ih) * .8); transform: translate(-50%, -50%); }
+.placed .copy { position: absolute; left: 7vw; top: 50%; width: min(40vw, 31rem); transform: translateY(-50%); }
+
+@media (max-aspect-ratio: 1/1) {
+  .placed .copy { top: auto; bottom: calc(9svh + 1.4rem); width: 86vw; transform: none; }
+  .copy h2 { font-size: clamp(1.75rem, 7.6vw, 3rem); }
+  .note { margin-top: .9rem; min-height: 3.9em; }
+}
+@media (prefers-reduced-motion: reduce) { .canvas { transition: none; } }
