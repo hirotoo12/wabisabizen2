@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/lib/site";
 
 const snsLabels = {
@@ -38,6 +39,9 @@ export default function Footer() {
         <br />
         <span lang="en">{site.address.en}</span>
       </p>
+      <nav className="site-footer__legal" aria-label="規約">
+        <Link href="/privacy">プライバシーポリシー</Link>
+      </nav>
       <p className="site-footer__copy">© {year} {site.name} / {site.nameEn}</p>
     </footer>
   );

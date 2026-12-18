@@ -1,0 +1,99 @@
+/* プライバシーポリシー：生成りの紙に墨で書いた文書のように、読みやすさを優先する */
+
+.bar {
+  background: var(--sumi);
+  border-bottom: 1px solid rgba(176, 141, 85, 0.25);
+  padding: 0.9rem var(--gutter);
+  padding-top: max(0.9rem, env(safe-area-inset-top));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  color: var(--washi-light);
+  font-family: var(--font-mincho);
+  font-size: 1.05rem;
+  letter-spacing: 0.2em;
+}
+.brand img { width: 36px; height: 36px; }
+
+.page {
+  background: var(--washi);
+  color: var(--ink);
+  padding: clamp(3rem, 8vw, 5.5rem) var(--gutter) clamp(4rem, 9vw, 6rem);
+}
+
+.doc {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: clamp(1.6rem, 4.2vw, 2.1rem);
+  letter-spacing: 0.12em;
+}
+
+.shop {
+  font-family: var(--font-mincho);
+  color: var(--ink-70);
+  letter-spacing: 0.1em;
+  margin: 0.6rem 0 2.6rem;
+}
+
+.doc h2 {
+  font-size: 1.12rem;
+  color: var(--bengara-deep);
+  border-bottom: 1px solid rgba(33, 30, 26, 0.16);
+  padding-bottom: 0.5rem;
+  margin: 2.8rem 0 1rem;
+}
+
+.doc p,
+.doc li {
+  font-size: 0.95rem;
+  line-height: 2;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+.doc p + p { margin-top: 0.8rem; }
+
+.doc ul {
+  padding-left: 1.3em;
+  margin: 0.6rem 0;
+}
+.doc li + li { margin-top: 0.3rem; }
+
+.doc a {
+  color: var(--bengara);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.doc a:hover { color: var(--bengara-deep); }
+
+.box {
+  background: var(--washi-light);
+  border-left: 2px solid var(--gold);
+  padding: 1.2rem 1.4rem;
+}
+.box ul { margin: 0.8rem 0; }
+
+.date {
+  margin-top: 3rem;
+  color: var(--ink-70);
+  font-size: 0.85rem !important;
+  text-align: right;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1.6rem;
+}
+
+@media (max-width: 480px) {
+  .box { padding: 1rem 1.1rem; }
+}
