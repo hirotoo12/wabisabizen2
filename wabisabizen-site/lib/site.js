@@ -25,7 +25,7 @@ export const site = {
   openBadge: "",
 
   // 公開後のURL（Vercelで決まったドメインに書き換え）
-  url: "https://wabisabizen.vercel.app",
+  url: "https://wabisabizen2.vercel.app",
 
   // ---- 連絡先・所在地 -------------------------------------------
   address: {
